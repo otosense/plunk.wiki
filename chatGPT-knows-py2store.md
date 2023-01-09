@@ -56,6 +56,48 @@ My guess is that `py2store` is older so it had time to pick it up in it's learni
 
 What ever it is, it's an indication that if we not only open source, but have our tools be known enough that chatGPT can pick it up, we can have it help us in our dev.
 
+Below is a modified (but still not tested) version of what I was going for:
+
+```python
+from azure.storage.blob import BlobServiceClient, BlobClient, ContainerClient
+import py2store
 
 
+class AzureBlobStore(py2store.base.Store):
+    """A class that implements a ``py2store`` interface for Azure Blob Storage."""
+    def __init__(self, connection_string, container_name):
+        # Create a BlobServiceClient object using the connection string.
+        blob_service_client = BlobServiceClient.from_connection_string(
+            connection_string
+        )
+        # Create a ContainerClient object for the container.
+        container_client = ContainerClient.from_connection_string(
+            connection_string, container_name=container_name
+        )
+        # Create the container if it does not exist.
+        container_client.create_container()
+        
+        self._blob_service_client = blob_service_client
+        self.container_name = container_name
+        self.container_client = container_client
+
+    def __iter__(self):
+        """Yield the names of all blobs in the container."""
+        for blob in self.container_client.list_blobs():
+        yield blob.name
+
+    def __getitem__(self, k):
+        """Retrieve the contents of the blob with the specified key ``k``."""
+        blob_client = BlobClient.from_connection_string(
+            connection_string, container_name=self.container_name, blob_name=k
+        )
+    return blob_client.download_blob().readall()
+
+    def __setitem__(self, k, v):
+        """Upload the specified value ``v`` to the blob with the specified key ``k``."""
+        blob_client = BlobClient.from_connection_string(
+            connection_string, container_name=self.container_name, blob_name=k
+        )
+        blob_client.upload_blob(v)
+```
 

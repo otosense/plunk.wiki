@@ -26,7 +26,7 @@ class AzureBlobStore(py2store.base.Store):
     def __iter__(self):
         # Yield the names of all blobs in the container.
         for blob in self.container_client.list_blobs():
-        yield blob.name
+            yield blob.name
 
     def __getitem__(self, key):
         # Retrieve the contents of the blob with the specified key.
@@ -84,7 +84,7 @@ class AzureBlobStore(py2store.base.Store):
     def __iter__(self):
         """Yield the names of all blobs in the container."""
         for blob in self.container_client.list_blobs():
-        yield blob.name
+            yield blob.name
 
     def __getitem__(self, k):
         """Retrieve the contents of the blob with the specified key ``k``."""

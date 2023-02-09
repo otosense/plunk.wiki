@@ -33,7 +33,7 @@ class AzureBlobStore(py2store.base.Store):
         blob_client = BlobClient.from_connection_string(
             connection_string, container_name="my-container", blob_name=key
         )
-    return blob_client.download_blob().readall()
+        return blob_client.download_blob().readall()
 
     def __setitem__(self, key, value):
         # Upload the specified value to the blob with the specified key.
@@ -91,7 +91,7 @@ class AzureBlobStore(py2store.base.Store):
         blob_client = BlobClient.from_connection_string(
             connection_string, container_name=self.container_name, blob_name=k
         )
-    return blob_client.download_blob().readall()
+        return blob_client.download_blob().readall()
 
     def __setitem__(self, k, v):
         """Upload the specified value ``v`` to the blob with the specified key ``k``."""
